@@ -18,9 +18,9 @@ Para activar Gemini, Google o Mercado Pago, copia `.env.example` a `.env.local` 
 
 ## Preview de Cultos en AI Studio
 
-En **Build → + → Import from GitHub**, importa `apvadev-ship-it/Sonorama` desde `main`. En la barra del preview abre `/?muestra=cultos`. La muestra abre con **Jueves de Estudio Bíblico** seleccionado y guarda sus cambios por separado en el navegador.
+El [preview de Cultos en AI Studio](https://aistudio.google.com/apps/82d108cd-1995-423c-8cc0-45d92252e7af?showPreview=true&showAssistant=true) abre con **Jueves de Estudio Bíblico** seleccionado. La muestra guarda sus cambios por separado en el navegador. También puedes abrirla en local con `/?muestra=cultos`.
 
-Para traer una revisión nueva, vuelve a importar `main` desde **Build**. AI Studio crea un proyecto de preview nuevo por importación. El repositorio de GitHub es la fuente de los cambios.
+Ese proyecto de AI Studio comprueba `apvadev-ship-it/Sonorama` en `main` cada dos minutos mientras el servidor está activo. Tras una compilación correcta, recarga el preview para ver la revisión nueva. Si una compilación falla, el servidor sigue mostrando la última que tuvo éxito. La configuración de lectura vive en ese proyecto de AI Studio y GitHub sigue siendo la fuente del código.
 
 ## Pruebas y despliegue
 
