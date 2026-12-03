@@ -699,6 +699,16 @@ try {
       await schedule.getByRole("button", { name: "Cerrar", exact: true }).click();
       await button(director, "Culto compartido del domingo").click();
       await heading(director, "Culto compartido del domingo");
+      const scheduleShape = await director.locator(".schedule-grid").evaluate((grid) => {
+        const bounds = (selector: string) => grid.querySelector(selector)!.getBoundingClientRect();
+        return {
+          agendaOnLeft: bounds(".schedule-agenda").right < bounds(".schedule-banner").left,
+          aligned: Math.abs(bounds(".schedule-agenda").top - bounds(".schedule-banner").top) < 2,
+          repertoireFullWidth: Math.abs(bounds(".schedule-columns > .schedule-panel").width - bounds(".schedule-banner").width) < 2,
+          teamBelow: bounds(".schedule-side").top > bounds(".schedule-columns > .schedule-panel").bottom,
+        };
+      });
+      assert.deepEqual(scheduleShape, { agendaOnLeft: true, aligned: true, repertoireFullWidth: true, teamBelow: true });
       await button(director, "Turnos y asistencia").click();
       const editor = director.getByRole("dialog", { name: "Editar culto" });
       await editor

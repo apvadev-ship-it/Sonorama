@@ -39,8 +39,6 @@ import { suggestedServices, WeeklySchedule } from "./WeeklySchedule";
 type Props = {
   desk: Desk;
   services: Service[];
-  name: string;
-  administrator?: string;
   editable: boolean;
   projectable: boolean;
   live?: LiveState | null;
@@ -116,8 +114,6 @@ function Section({
 export function ChurchSchedule({
   desk,
   services,
-  name,
-  administrator,
   editable,
   projectable,
   live,
@@ -232,11 +228,7 @@ export function ChurchSchedule({
       <SectionHeading
         icon={CalendarDays}
         title="Cultos de la Iglesia"
-        description={
-          administrator
-            ? name + " · Administración: " + administrator
-            : "Programa el servicio, elige sus canciones, asigna al equipo y publícalo."
-        }
+        description="Programa el servicio, elige sus canciones, asigna al equipo y publícalo."
       />
 
       <div className="quickActions">
@@ -259,7 +251,11 @@ export function ChurchSchedule({
               }}
             >
               <CalendarClock />
-              <span className="desktopLabel">Configurar horarios</span>
+              <span className="desktopLabel">
+                Configurar
+                <br />
+                horarios
+              </span>
               <span className="mobileLabel">Horarios</span>
             </button>
           </>
@@ -268,7 +264,10 @@ export function ChurchSchedule({
           <>
             <button aria-label="Turnos y asistencia" onClick={openRoster}>
               <Users />
-              <span className="desktopLabel">Turnos y asistencia</span>
+              <span className="desktopLabel">
+                Turnos y<br />
+                asistencia
+              </span>
               <span className="mobileLabel">Turnos</span>
             </button>
             {projectable ? (
@@ -301,23 +300,6 @@ export function ChurchSchedule({
           {error}
         </p>
       )}
-      {editable &&
-        !suggestedServices.every((slot) =>
-          services.some((service) => service.culto?.weekday === slot.day),
-        ) && (
-          <aside className="schedule-suggestion" aria-label="Horario sugerido">
-            <div className="row">
-              {suggestedServices.map(({ day, time }) => (
-                <span key={day}>
-                  {weekdays[day]} <strong>{timeLabel(time)}</strong>
-                </span>
-              ))}
-            </div>
-            <button onClick={() => setSchedule("suggested")}>
-              Usar horario sugerido
-            </button>
-          </aside>
-        )}
       <nav className="schedule-week-mobile" aria-label="Días de culto">
         {week.map(({ day, items }) => (
           <button
@@ -349,7 +331,7 @@ export function ChurchSchedule({
         >
           <header>
             <h2 id="cultos-agenda-title">
-              <CalendarDays /> Agenda de cultos
+              <CalendarDays /> <span>Agenda de cultos</span>
             </h2>
             <button
               className="schedule-icon"
@@ -396,11 +378,7 @@ export function ChurchSchedule({
                         setAgenda(false);
                         setError("");
                         setMessage("");
-                        if (agenda) {
-                          requestAnimationFrame(() =>
-                            serviceHeading.current?.focus(),
-                          );
-                        }
+                        requestAnimationFrame(() => serviceHeading.current?.focus());
                       }}
                     >
                       <span className="schedule-date" aria-hidden="true">
@@ -439,6 +417,26 @@ export function ChurchSchedule({
               </p>
             )}
           </div>
+          {editable &&
+            !suggestedServices.every((slot) =>
+              services.some((service) => service.culto?.weekday === slot.day),
+            ) && (
+              <section
+                className="schedule-suggestion"
+                aria-label="Horario sugerido"
+              >
+                <div className="row">
+                  {suggestedServices.map(({ day, time }) => (
+                    <span key={day}>
+                      {weekdays[day]} <strong>{timeLabel(time)}</strong>
+                    </span>
+                  ))}
+                </div>
+                <button onClick={() => setSchedule("suggested")}>
+                  Usar horario sugerido
+                </button>
+              </section>
+            )}
         </aside>
 
         <div className="schedule-detail">

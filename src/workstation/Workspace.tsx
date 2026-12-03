@@ -1692,13 +1692,6 @@ function DeskView({
                   services={ordered}
                   selected={service}
                   select={choose}
-                  name={
-                    collaboration?.church.name ??
-                    (space === "demo"
-                      ? "Horarios de demostración"
-                      : "Horarios de mi espacio")
-                  }
-                  administrator={collaboration?.church.administrator}
                   editable={editable}
                   live={live}
                   projectable={projectable}
