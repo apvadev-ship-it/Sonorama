@@ -7,7 +7,6 @@ import React, {
 } from "react";
 import {
   Activity,
-  AudioLines,
   Bell,
   BookMarked,
   BookOpen,
@@ -15,6 +14,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Church,
   CircleHelp,
   ClipboardList,
   Download,
@@ -908,6 +908,18 @@ function DeskView({
     if ((modal === "service" || modal === "song") && !editable) setModal("");
   }, [projectable, editable, currentScore, open, modal]);
   const live = collaboration?.live;
+  const accountName = collaboration
+    ? desk.members.find((member) => member.id === collaboration.userId)?.name
+    : undefined;
+  const accountInitials = accountName
+    ?.trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join("")
+    .toLocaleUpperCase("es-CO");
+  const currentSection = open ? "Atril" : tabNames[tab];
+  const SectionIcon = open ? Music2 : navigation[tab].icon;
   useEffect(() => {
     if (!following || !live) return;
     const event = ordered.find((s) => s.id === live.serviceId);
@@ -939,10 +951,22 @@ function DeskView({
         >
           <Logo />
         </button>
-        <span className="crumb">
-          Espacio musical <ChevronRight />{" "}
-          <b>{open ? "Atril" : tabNames[tab]}</b>
+        <span className="topContext">
+          <SectionIcon aria-hidden="true" />
+          <strong>{currentSection}</strong>
         </span>
+        <button
+          className="quickSearch"
+          aria-label="Buscar"
+          onClick={() => {
+            setModal("search");
+            setGlobal("");
+          }}
+        >
+          <Search />
+          <span>Buscar en Sonorama</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <div className="topActions">
           {collaboration && (
             <button
@@ -962,40 +986,33 @@ function DeskView({
           <button
             className="churchButton"
             aria-label="Iglesias"
+            aria-description={
+              accountName
+                ? `${accountName} · ${desk.role}`
+                : "Abre tu cuenta y tus iglesias"
+            }
             onClick={() => openCenter()}
           >
-            {collaboration ? desk.role.slice(0, 1) : <UserRound />}
+            <span className="headerAvatar" aria-hidden="true">
+              {accountInitials || <UserRound />}
+            </span>
+            <span className="headerAccount">
+              <strong>{accountName ?? "Mi cuenta"}</strong>
+              <small>{collaboration ? desk.role : "Perfil e iglesias"}</small>
+            </span>
+            <ChevronRight className="headerAccountArrow" aria-hidden="true" />
           </button>
+          {!collaboration && offline && (
+            <span
+              className="connectionNotice"
+              role="status"
+              title="Sin conexión"
+            >
+              <WifiOff aria-hidden="true" /> <span>Sin conexión</span>
+            </span>
+          )}
           <button
-            className="quickSearch"
-            aria-label="Buscar"
-            onClick={() => {
-              setModal("search");
-              setGlobal("");
-            }}
-          >
-            <Search />
-            <span>Buscar en Sonorama</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <span className="online">
-            <i
-              className={
-                (collaboration ? !collaboration.online : offline)
-                  ? "disconnected"
-                  : undefined
-              }
-            />
-            {collaboration
-              ? collaboration.online
-                ? "Sincronizado"
-                : "Sin conexión"
-              : offline
-                ? "Sin conexión"
-                : "Espacio local"}
-          </span>
-          <button
-            className="icon"
+            className="icon themeToggle"
             aria-label="Cambiar tema"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
@@ -1015,66 +1032,79 @@ function DeskView({
           </button>
         </div>
         {collaboration && (
-          <button className="spaceSwitch" onClick={() => openCenter()}>
+          <button
+            className="spaceSwitch"
+            onClick={() => openCenter()}
+            aria-label={`Cambiar iglesia. ${collaboration.church.name}`}
+          >
             <span className="spaceIcon">
-              <AudioLines />
+              <Church aria-hidden="true" />
             </span>
-            <span>
+            <span className="spaceIdentity">
+              <span className="spaceLabel">Iglesia activa</span>
               <strong>{collaboration.church.name}</strong>
-              <small>
-                {collaboration.church.administrator
-                  ? "Administra " + collaboration.church.administrator
-                  : "Iglesia"}
-              </small>
+              {collaboration.church.administrator && (
+                <small>
+                  <UserRound aria-hidden="true" />
+                  {collaboration.church.administrator}
+                </small>
+              )}
             </span>
-            <ChevronRight />
+            <ChevronRight aria-hidden="true" />
           </button>
         )}
-        <div className="navLabel">Espacio de trabajo</div>
-        <nav aria-label="Espacio de trabajo">
-          {workspaceTabs
-            .filter((id) => personalMusic || !["practice", "favorites", "history"].includes(id))
-            .map((id) => navigation[id])
-            .map((n) => (
-              <button
-                key={n.id}
-                aria-label={n.name}
-                aria-current={tab === n.id ? "page" : undefined}
-                aria-description={
-                  n.id === "team" && collaboration?.unreadMessages
-                    ? collaboration.unreadMessages + " mensajes sin leer"
-                    : undefined
-                }
-                className={tab === n.id ? "active" : ""}
-                onClick={() => navigate(n.id)}
-              >
-                <n.icon />
-                {shortTab[n.id] || n.name}
-                {n.id === "team" && Boolean(collaboration?.unreadMessages) && (
-                  <span className="unreadCount" aria-hidden="true">
-                    {Math.min(collaboration.unreadMessages, 99)}
-                  </span>
-                )}
-              </button>
-            ))}
-        </nav>
-        <div className="navLabel">Cabina</div>
-        <nav aria-label="Cabina">
-          {nav
-            .slice(6, 9)
-            .filter((n) => projectable || n.id !== "live")
-            .map((n) => (
-              <button
-                key={n.id}
-                className={tab === n.id ? "active" : ""}
-                aria-current={tab === n.id ? "page" : undefined}
-                onClick={() => navigate(n.id)}
-              >
-                <n.icon />
-                {n.name}
-              </button>
-            ))}
-        </nav>
+        <div className="sidebarNavigation">
+          <div className="navLabel">Espacio de trabajo</div>
+          <nav aria-label="Espacio de trabajo">
+            {workspaceTabs
+              .filter(
+                (id) =>
+                  personalMusic ||
+                  !["practice", "favorites", "history"].includes(id),
+              )
+              .map((id) => navigation[id])
+              .map((n) => (
+                <button
+                  key={n.id}
+                  aria-label={n.name}
+                  aria-current={tab === n.id ? "page" : undefined}
+                  aria-description={
+                    n.id === "team" && collaboration?.unreadMessages
+                      ? collaboration.unreadMessages + " mensajes sin leer"
+                      : undefined
+                  }
+                  className={tab === n.id ? "active" : ""}
+                  onClick={() => navigate(n.id)}
+                >
+                  <n.icon />
+                  {shortTab[n.id] || n.name}
+                  {n.id === "team" &&
+                    Boolean(collaboration?.unreadMessages) && (
+                      <span className="unreadCount" aria-hidden="true">
+                        {Math.min(collaboration.unreadMessages, 99)}
+                      </span>
+                    )}
+                </button>
+              ))}
+          </nav>
+          <div className="navLabel">Cabina</div>
+          <nav aria-label="Cabina">
+            {nav
+              .slice(6, 9)
+              .filter((n) => projectable || n.id !== "live")
+              .map((n) => (
+                <button
+                  key={n.id}
+                  className={tab === n.id ? "active" : ""}
+                  aria-current={tab === n.id ? "page" : undefined}
+                  onClick={() => navigate(n.id)}
+                >
+                  <n.icon />
+                  {n.name}
+                </button>
+              ))}
+          </nav>
+        </div>
         <div className="sideEnd">
           <button onClick={openPlan}>
             <CreditCard /> Plan Sonorama
@@ -1086,13 +1116,6 @@ function DeskView({
           >
             <Settings2 /> Configuración
           </button>
-          <div className="profile">
-            <span>{desk.role.slice(0, 1)}</span>
-            <div>
-              <b>{desk.role}</b>
-              <small>{desk.instrument}</small>
-            </div>
-          </div>
         </div>
       </aside>
       {menu && (

@@ -91,6 +91,22 @@ try {
         .fill("Iglesia Horizonte");
       await button(director, "Crear iglesia").click();
       await heading(director, "Iglesia Horizonte");
+      await director.locator(".headerAccount").getByText("Eva", { exact: true }).waitFor();
+      await director.locator(".headerAccount").getByText("Administrador", { exact: true }).waitFor();
+      await director.getByRole("button", { name: "Cambiar iglesia. Iglesia Horizonte", exact: true }).waitFor();
+      assert.equal(await director.getByText("Sincronizado", { exact: true }).count(), 0);
+      const desktopSize = director.viewportSize()!;
+      await director.setViewportSize({ width: desktopSize.width, height: 580 });
+      const fixedSidebar = await director.locator(".sidebarNavigation").evaluate((nav) => {
+        const church = nav.previousElementSibling!;
+        const footer = nav.nextElementSibling!;
+        const top = church.getBoundingClientRect().top;
+        const bottom = footer.getBoundingClientRect().bottom;
+        nav.scrollTop = nav.scrollHeight;
+        return nav.scrollTop > 0 && church.getBoundingClientRect().top === top && footer.getBoundingClientRect().bottom === bottom;
+      });
+      assert.equal(fixedSidebar, true);
+      await director.setViewportSize(desktopSize);
       await button(director, "Iglesias").click();
       await button(director, "Gestionar acceso").click();
       await button(director, "Crear invitación").click();

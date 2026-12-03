@@ -172,13 +172,11 @@
     position: sticky;
     top: 0;
     height: 100dvh;
-    overflow: auto;
+    overflow: hidden;
   }
   .brandRow,
   .brand,
-  .profile,
   .topActions,
-  .crumb,
   .brandRow,
   .sectionHead,
   .row,
@@ -206,41 +204,80 @@
     justify-content: space-between;
   }
   .spaceSwitch {
-    margin: 8px 0 12px;
+    flex: none;
+    width: 100%;
+    margin: 0 0 14px;
     text-align: left;
     justify-content: flex-start;
-    padding: 11px 9px;
-    gap: 10px;
-    background: var(--soft-panel);
-    border-color: var(--line);
+    padding: 12px 9px;
+    gap: 9px;
+    background: linear-gradient(135deg, var(--tint), var(--panel) 85%);
+    border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+    box-shadow: var(--card-shadow);
     color: var(--ink);
   }
   .spaceSwitch:hover {
     background: var(--tint);
   }
-  .spaceSwitch strong,
-  .spaceSwitch small,
-  .profile small {
-    display: block;
+  .spaceIdentity {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+  }
+  .spaceLabel {
+    color: var(--accent);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    font-weight: 750;
   }
   .spaceSwitch strong {
-    font-size: 13px;
+    font-size: 13.5px;
+    font-weight: 760;
+    overflow-wrap: anywhere;
   }
-  .spaceSwitch small,
-  .profile small {
+  .spaceSwitch small {
     color: var(--muted);
     font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .spaceSwitch small svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
   }
   .spaceSwitch > svg:last-child {
-    margin-left: auto;
-    width: 14px;
+    flex: 0 0 13px;
+    width: 13px;
+    color: var(--accent);
   }
   .spaceIcon {
-    background: var(--tint);
-    border-radius: 4px;
-    padding: 6px;
-    display: flex;
+    flex: 0 0 34px;
+    height: 38px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
     color: var(--accent);
+  }
+  .spaceIcon svg { width: 19px; height: 19px; }
+  .sidebarNavigation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    padding: 1px 2px 8px 1px;
+  }
+  .sidebarNavigation:hover,
+  .sidebarNavigation:focus-within {
+    scrollbar-color: var(--line) transparent;
   }
   .navLabel,
   .eyebrow,
@@ -278,24 +315,9 @@
     background: var(--tint);
   }
   .sideEnd {
-    margin-top: auto;
-    padding-top: 25px;
-  }
-  .profile {
-    margin-top: 10px;
+    flex: none;
     border-top: 1px solid var(--line);
-    padding: 17px 9px 0;
-    gap: 12px;
-    font-size: 13px;
-  }
-  .profile > span {
-    width: 35px;
-    height: 35px;
-    background: var(--tint);
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--accent);
+    padding-top: 10px;
   }
   .workspace {
     min-width: 0;
@@ -308,20 +330,9 @@
     border-bottom: 1px solid var(--line);
     background: var(--panel);
   }
-  .crumb,
   .topActions {
     gap: 12px;
     font-size: 13px;
-  }
-  .crumb {
-    color: var(--muted);
-  }
-  .crumb b {
-    color: var(--ink);
-    font-weight: 550;
-  }
-  .crumb svg {
-    width: 13px;
   }
   .quickSearch {
     min-height: 36px;
@@ -345,22 +356,14 @@
     border-radius: 3px;
     padding: 0 4px;
   }
-  .online {
+  .connectionNotice {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     font-size: 12px;
     color: var(--muted);
   }
-  .online i {
-    width: 7px;
-    height: 7px;
-    background: #17834d;
-    border-radius: 50%;
-  }
-  .online i.disconnected {
-    background: var(--live);
-  }
+  .connectionNotice svg { width: 16px; height: 16px; }
   .icon {
     border: 0;
     background: transparent;
@@ -930,20 +933,9 @@
   .brandRow .brand {
     white-space: nowrap;
   }
-  .spaceSwitch {
-    gap: 7px;
-  }
-  .spaceSwitch strong {
-    font-size: 12px;
-  }
   .arrangementUpdate {
     grid-column: 2/-1;
     justify-self: end;
-  }
-  .churchButton {
-    min-height: 32px;
-    padding: 4px 9px;
-    font-size: 12px;
   }
   .churchRow {
     display: flex;
@@ -959,15 +951,16 @@
     min-width: 9rem;
   }
   @media (max-width: 420px) {
-    .topActions .quickSearch span {
+    .topbar .quickSearch span {
       display: none;
     }
-    .topActions .quickSearch {
+    .topbar .quickSearch {
       min-width: 32px;
     }
   }
 
   .shell {
+    --header-height: 72px;
     grid-template-rows: auto 1fr;
   }
   .shell > .topbar {
@@ -975,14 +968,15 @@
     position: sticky;
     top: 0;
     z-index: 8;
-    height: 68px;
-    padding: 0 clamp(14px, 2vw, 34px);
+    height: var(--header-height);
+    padding: 0 clamp(16px, 2vw, 36px);
+    gap: clamp(12px, 2vw, 28px);
   }
   .shell .sidebar {
     color: var(--ink);
     border-right: 1px solid var(--line);
-    top: 68px;
-    height: calc(100dvh - 68px);
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
     padding-top: 14px;
   }
   .headerBrand,
@@ -1013,23 +1007,91 @@
     font-size: 10px;
     white-space: nowrap;
   }
-  .topActions .quickSearch {
-    order: -1;
+  .topbar .quickSearch {
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 420px;
+    margin-inline: auto;
+    border-radius: 11px;
+    min-height: 42px;
+    justify-content: flex-start;
+    padding-inline: 12px;
+    text-align: left;
+  }
+  .topbar .quickSearch kbd {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .topContext {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-inline-start: clamp(11px, 2vw, 26px);
+    border-inline-start: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .topContext svg {
+    color: var(--accent);
+    flex: 0 0 18px;
+    height: 18px;
+  }
+  .topContext strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    font-weight: 730;
+  }
+  .shell .topActions {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-inline-start: 0;
+    gap: 8px;
+  }
+  .topActions > * {
+    flex-shrink: 0;
   }
   .topActions .churchButton {
     order: 2;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--violet);
-    border-color: var(--violet);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+    padding: 5px 10px 5px 6px;
+    border-radius: 13px;
+    gap: 9px;
+    background: var(--soft-panel);
+    text-align: left;
   }
   .topActions .churchButton:hover {
-    background: var(--violet-pressed);
+    background: var(--tint);
+  }
+  .headerAvatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 750;
+  }
+  .headerAvatar svg { width: 17px; height: 17px; }
+  .headerAccount {
+    display: grid;
+    gap: 3px;
+    min-width: clamp(74px, 7.5vw, 116px);
+    max-width: clamp(114px, 13vw, 166px);
+  }
+  .headerAccount strong, .headerAccount small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .headerAccount strong { font-size: 13px; font-weight: 740; }
+  .headerAccount small { font-size: 11px; }
+  .headerAccountArrow {
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
   }
   .churchAlerts,
   .bottomNav button {
@@ -1069,14 +1131,17 @@
       height: 100dvh;
       width: min(280px, 88vw);
     }
-    .shell .crumb,
-    .shell .online,
-    .topActions .quickSearch span,
-    .topActions .quickSearch kbd,
+    .shell .topContext,
+    .connectionNotice span,
+    .topbar .quickSearch span,
+    .topbar .quickSearch kbd,
+    .headerAccount,
+    .headerAccountArrow,
     .sonoramaBrand small {
       display: none;
     }
     .shell .topActions {
+      flex: 0 0 auto;
       gap: 5px;
     }
     .shell .topActions .icon {
@@ -1087,10 +1152,18 @@
     .shell .content {
       padding: 17px 15px calc(85px + env(safe-area-inset-bottom));
     }
-    .topActions .quickSearch {
-      min-height: 40px;
-      min-width: 38px;
-      padding-inline: 8px;
+    .topbar .quickSearch {
+      flex: 0 0 42px;
+      margin-inline: auto 0;
+      min-height: 42px;
+      justify-content: center;
+    }
+    .topActions .churchButton {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 3px;
+      border-color: transparent;
+      background: transparent;
     }
     .sonoramaBrand {
       gap: 5px;
@@ -1118,6 +1191,9 @@
     }
     .shell .topActions {
       gap: 2px;
+    }
+    .shell .topActions .themeToggle {
+      display: none;
     }
     .sonoramaBrand svg {
       width: 25px;
