@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Workspace } from "./workstation/Workspace";
 import { Audience } from "./workstation/output";
 import { Landing } from "./Landing";
+import { usesSchedulePreview } from "./schedule-preview";
 import "./workstation/classic-utilities.css";
 import "./workstation/style.css";
 import "./workstation/schedule.css";
@@ -16,6 +17,7 @@ const audience =
   ["publico", "obs", "pantalla"].includes(params.get("salida") || "") ||
   params.get("view") === "projection";
 const panel =
+  usesSchedulePreview(location) ||
   ["panel", "muestra", "vista", "google", "suscripcion"].some((key) =>
     params.has(key),
   ) ||

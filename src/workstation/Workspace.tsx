@@ -98,6 +98,7 @@ import {
 } from "./model";
 import { providers } from "./providers";
 import { restoreLegacy } from "./recover-legacy";
+import { usesSchedulePreview } from "../schedule-preview";
 
 const nav = [
   { id: "home", name: "Inicio", icon: Home },
@@ -161,9 +162,7 @@ function Logo() {
 export function Workspace() {
   const sample = new URLSearchParams(location.search).get("muestra");
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-  const schedulePreview = sample === "cultos" && (
-    local || /^ais-dev-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(location.hostname)
-  );
+  const schedulePreview = usesSchedulePreview(location);
   const reviewMode =
     local && sample === "1";
   const [space, setSpace] = useState<Space>(() => {
