@@ -322,6 +322,33 @@ try {
           .getByText("Bienvenidos al culto", { exact: true })
           .waitFor();
         await screen.getByText("Avisos", { exact: true }).waitFor();
+
+        const writePath = "**/api/church/projection/*";
+        await director.route(writePath, async (route) => {
+          if (route.request().method() === "PUT") await route.abort();
+          else await route.continue();
+        });
+        await director.getByLabel("Texto para proyectar").fill("Aviso recuperado");
+        await button(director, "Proyectar anuncio").click();
+        await director.getByText(/La salida web perdió la conexión/).waitFor();
+        await director.unroute(writePath);
+        await overlay.getByText("Aviso recuperado", { exact: true }).waitFor();
+        await director.getByText(/La salida web perdió la conexión/).waitFor({ state: "hidden" });
+        assert.equal(await director.getByLabel("Enlace para OBS (transparente)").inputValue(), url);
+
+        await director.route(writePath, async (route) => {
+          if (route.request().method() === "PUT") await route.fulfill({ status: 404, json: {} });
+          else await route.continue();
+        });
+        await director.getByLabel("Texto para proyectar").fill("Aviso en un enlace nuevo");
+        await button(director, "Proyectar anuncio").click();
+        await director.getByText(/El enlace anterior se cerró/).waitFor();
+        await director.unroute(writePath);
+        await button(director, "Crear enlace para OBS y pantallas").click();
+        const replacement = await director.getByLabel("Enlace para OBS (transparente)").inputValue();
+        assert.notEqual(replacement, url);
+        await overlay.goto(replacement);
+        await overlay.getByText("Aviso en un enlace nuevo", { exact: true }).waitFor();
         await button(director, "Cerrar salida").click();
       } finally {
         await external.close();

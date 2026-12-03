@@ -10,12 +10,17 @@ import {
 export type { Frame } from "./projection-model";
 const storageKey = "sonorama.projection.style";
 const api = "/api/church/projection";
+const retryMessage = "La salida web perdió la conexión. Reintentando…";
+const serverMessage =
+  "Esta vista previa no tiene el servidor de proyección. Abre la edición web de Sonorama con su servidor para crear el enlace de OBS.";
 type Room = { id: string; writer: string; reader: string };
 
 export function useOutput(church?: string) {
   const win = useRef<Window | null>(null);
   const room = useRef<Room>(null);
   const queue = useRef(Promise.resolve());
+  const revision = useRef(0);
+  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [active, setActive] = useState(false);
   const [blank, setBlank] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +40,14 @@ export function useOutput(church?: string) {
     blank: false,
     style,
   });
+  function clearRoom() {
+    const channel = room.current;
+    room.current = null;
+    clearTimeout(retry.current);
+    setLink("");
+    setActive(Boolean(win.current && !win.current.closed));
+    return channel;
+  }
   function send() {
     const state = current.current;
     win.current?.postMessage(
@@ -42,39 +55,69 @@ export function useOutput(church?: string) {
       location.origin,
     );
     const channel = room.current;
-    if (channel)
+    clearTimeout(retry.current);
+    if (channel) {
+      const next = ++revision.current;
       queue.current = queue.current.then(async () => {
-        if (room.current !== channel) return;
+        if (room.current !== channel || next !== revision.current) return;
         try {
           const res = await fetch(api + "/" + channel.id, {
             method: "PUT",
+            signal: AbortSignal.timeout(6000),
             headers: {
               Authorization: "Bearer " + channel.writer,
               "Content-Type": "application/json",
             },
             body: JSON.stringify(state),
           });
-          if (!res.ok) throw Error();
+          if (room.current !== channel) return;
+          if ([401, 403, 404, 405].includes(res.status)) {
+            clearRoom();
+            const details = await res.json().catch(() => null);
+            if (room.current) return;
+            setError(
+              res.status === 401 || res.status === 403
+                ? details?.error ||
+                    "Tu sesión ya no puede controlar la salida web."
+                : "El enlace anterior se cerró. Crea un enlace nuevo para OBS y pantallas.",
+            );
+            return;
+          }
+          if (
+            res.status >= 400 &&
+            res.status < 500 &&
+            res.status !== 408 &&
+            res.status !== 429
+          ) {
+            const details = await res.json().catch(() => null);
+            if (room.current === channel)
+              setError(
+                details?.error ||
+                  "Revisa el contenido antes de volver a proyectarlo.",
+              );
+            return;
+          }
+          if (res.status !== 204) throw Error();
+          setError((message) => (message === retryMessage ? "" : message));
         } catch {
-          setError(
-            "No se pudo actualizar la salida web. Comprueba la conexión.",
-          );
+          if (room.current !== channel || next !== revision.current) return;
+          setError(retryMessage);
+          retry.current = setTimeout(send, 1500);
         }
       });
+    }
   }
   function close() {
     win.current?.close();
     win.current = null;
-    const channel = room.current;
-    room.current = null;
+    const channel = clearRoom();
     if (channel)
       void fetch(api + "/" + channel.id, {
         method: "DELETE",
         headers: { Authorization: "Bearer " + channel.writer },
         keepalive: true,
       }).catch(() => {});
-    setLink("");
-    setActive(false);
+    setError("");
   }
   useEffect(() => {
     const ready = (e: MessageEvent) => {
@@ -117,15 +160,26 @@ export function useOutput(church?: string) {
       if (room.current) return;
       const res = await fetch(api, {
         method: "POST",
+        signal: AbortSignal.timeout(8000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ church }),
       });
+      const payload = await res.json().catch(() => null);
+      if (res.status === 404 || res.status === 405 || (res.ok && !payload))
+        throw Error(serverMessage);
       if (!res.ok)
         throw Error(
-          (await res.json().catch(() => null))?.error ||
-            "Abre Sonorama con el servidor web para conectar OBS.",
+          payload?.error ||
+            "El servidor no pudo abrir la salida web. Intenta de nuevo.",
         );
-      const channel = (await res.json()) as Room;
+      if (
+        res.status !== 201 ||
+        ![payload?.id, payload?.reader, payload?.writer].every(
+          (token) => typeof token === "string" && /^[\w-]{32}$/.test(token),
+        )
+      )
+        throw Error(serverMessage);
+      const channel: Room = payload;
       room.current = channel;
       const url = new URL(location.pathname, location.origin);
       url.search = "salida=obs";
@@ -138,7 +192,11 @@ export function useOutput(church?: string) {
       setError("");
       send();
     } catch (e) {
-      setError((e as Error).message);
+      setError(
+        e instanceof TypeError || (e as Error).name === "TimeoutError"
+          ? "No se pudo conectar con el servidor de proyección. Comprueba que Sonorama esté abierto y vuelve a intentar."
+          : (e as Error).message,
+      );
     }
   }
   function openScreen() {
@@ -289,10 +347,19 @@ export function ProjectionSurface({
 }
 export function Audience() {
   const [state, set] = useState(empty);
+  const [fragment, setFragment] = useState(() => location.hash);
   const mode = new URLSearchParams(location.search).get("salida");
-  const hash = new URLSearchParams(location.hash.slice(1));
+  const hash = new URLSearchParams(fragment.slice(1));
   const channel = hash.get("canal"),
     key = hash.get("clave");
+  useEffect(() => {
+    const update = () => {
+      set(empty());
+      setFragment(location.hash);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
   useEffect(() => {
     if (
       channel &&

@@ -666,6 +666,16 @@ export function ProjectionControls({
               >
                 Copiar enlace {mode === "obs" ? "para OBS" : "para pantalla"}
               </button>
+              <a
+                className="button"
+                href={webLink(mode)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {mode === "obs"
+                  ? "Probar salida de OBS"
+                  : "Abrir pantalla con fondo"}
+              </a>
             </div>
           ))}
         </div>

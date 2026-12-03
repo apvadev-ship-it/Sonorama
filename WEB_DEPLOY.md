@@ -40,6 +40,8 @@ La búsqueda con IA usa `SONORAMA_GEMINI_API_KEY`. En Windows, desde la carpeta 
 
 En **Proyección → Diseño y salidas**, crea la pareja de enlaces. Añade el transparente como Fuente de navegador de OBS a 1920 × 1080 y abre el otro en la pantalla con fondo. Ambos reflejan la letra, el anuncio o la imagen enviada desde cabina. Elige un estilo para pantalla de iglesia o letras para streaming, revisa la vista previa y pulsa el botón de proyección. La imagen de fondo se aplica a la salida para pantallas. Para un gráfico estático, descarga el PNG en el modo de vista seleccionado. La rejilla es una guía de edición. Las salidas web se cierran desde cabina, caducan tras cuatro horas de inactividad y se generan de nuevo si se reinicia el servidor. Comparte los enlaces solo con el equipo audiovisual. [Fuente de navegador de OBS](https://obsproject.com/kb/Browser-Source)
 
+Los enlaces requieren el servidor de Sonorama en el mismo origen. La vista previa estática o un servidor de otro proyecto que no atienda `/api/church/projection` puede mostrar la cabina, pero no puede crear un enlace para OBS. Tras un corte breve, la cabina reintenta el último contenido. Si el canal caduca o el servidor reinicia, crea un enlace nuevo y actualiza la Fuente de navegador de OBS.
+
 `bun scripts/verify-church-capacity.ts` verifica 100 sesiones en una base SQLite desechable y registra la latencia de las consultas y la recepción de eventos. Repite la prueba sobre el equipo de despliegue para validar su capacidad efectiva.
 
 ## Respaldo y restauración
