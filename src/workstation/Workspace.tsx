@@ -86,6 +86,7 @@ import {
   isChorus,
   matches,
   nextSunday,
+  schedulePreviewServiceId,
   seed,
   songIndex,
   uid,
@@ -158,15 +159,22 @@ function Logo() {
   );
 }
 export function Workspace() {
-  const reviewMode =
-    ["localhost", "127.0.0.1"].includes(location.hostname) &&
-    new URLSearchParams(location.search).get("muestra") === "1";
-  const [space, setSpace] = useState<Space>(() =>
-    reviewMode && readPref("sonorama.space", "demo") !== "personal"
-      ? "demo"
-      : "personal",
+  const sample = new URLSearchParams(location.search).get("muestra");
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const schedulePreview = sample === "cultos" && (
+    local || /^ais-dev-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(location.hostname)
   );
-  const [selected, setSelected] = useState(activeChurch);
+  const reviewMode =
+    local && sample === "1";
+  const [space, setSpace] = useState<Space>(() => {
+    if (schedulePreview) return "schedule-preview";
+    return reviewMode && readPref("sonorama.space", "demo") !== "personal"
+      ? "demo"
+      : "personal";
+  });
+  const [selected, setSelected] = useState(() =>
+    schedulePreview ? null : activeChurch(),
+  );
   const [invite, setInvite] = useState(urlInvite);
   const [googleReturn] = useState(
     () => new URLSearchParams(location.search).get("google") || "",
@@ -433,13 +441,13 @@ function DeskView({
   const [localTransfer, setLocalTransfer] = useState<Desk>();
   const [tab, setTab] = useState(() => {
       const view = new URLSearchParams(location.search).get("vista");
-      return view === "cultos"
+      return space === "schedule-preview" || view === "cultos"
         ? "services"
         : view === "familia"
           ? "team"
           : "home";
     }),
-    [chosen, choose] = useState(""),
+    [chosen, choose] = useState(space === "schedule-preview" ? schedulePreviewServiceId : ""),
     [open, setOpen] = useState<OpenSong | null>(null),
     [theme, setTheme] = useState(() =>
       readPref(

@@ -1,7 +1,7 @@
-import { seed, validDesk, type Desk } from "./model";
+import { seed, seedSchedulePreview, validDesk, type Desk } from "./model";
 import type { Selection } from "./church-client";
 import type { ChurchView } from "./church-model";
-export type Space = "demo" | "personal";
+export type Space = "demo" | "personal" | "schedule-preview";
 let opening: Promise<IDBDatabase>;
 function database() {
   if (!opening)
@@ -39,7 +39,9 @@ export async function loadDesk(space: Space): Promise<Desk> {
     req.onsuccess = () => {
       result = req.result;
       if (result === undefined) {
-        result = seed(space === "demo");
+        result = space === "schedule-preview"
+          ? seedSchedulePreview()
+          : seed(space === "demo");
         table.add(result, space);
       } else if (!validDesk(result)) tx.abort();
     };

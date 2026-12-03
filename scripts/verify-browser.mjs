@@ -74,6 +74,18 @@ try {
     await page.getByRole("link", { name: "Abrir el panel" }).click();
     await visible(page.getByRole("heading", { name: "Mi espacio musical" }));
   });
+  await check("El preview de Cultos abre el jueves en un espacio separado", async () => {
+    await page.goto(url + "/?muestra=cultos");
+    const thursday = page.getByRole("heading", { name: "Jueves de Estudio Bíblico", exact: true });
+    await visible(thursday);
+    await visible(by("Modo en vivo"));
+    await page.getByRole("button", { name: /Martes de Oración y Doctrina/ }).click();
+    await visible(page.getByRole("heading", { name: "Martes de Oración y Doctrina", exact: true }));
+    await page.reload();
+    await visible(thursday);
+    await page.goto(url + "/?vista=cultos");
+    await visible(page.getByText("Aún no hay cultos", { exact: true }));
+  });
   await page.goto(url + "/?muestra=1");
   await visible(page.getByRole("heading", { name: "Mi espacio musical" }));
   await check(

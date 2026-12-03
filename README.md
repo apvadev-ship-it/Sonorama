@@ -16,6 +16,12 @@ Abre la [portada pública](http://127.0.0.1:4173/) o entra directamente al [pane
 
 Para activar Gemini, Google o Mercado Pago, copia `.env.example` a `.env.local` y configura las credenciales en el servidor. Cada instalación crea su propia biblioteca y sus propias cuentas.
 
+## Preview de Cultos en AI Studio
+
+En **Build → + → Import from GitHub**, importa `apvadev-ship-it/Sonorama` desde `main`. En la barra del preview abre `/?muestra=cultos`. La muestra abre con **Jueves de Estudio Bíblico** seleccionado y guarda sus cambios por separado en el navegador.
+
+Para traer una revisión nueva, vuelve a importar `main` desde **Build**. AI Studio crea un proyecto de preview nuevo por importación. El repositorio de GitHub es la fuente de los cambios.
+
 ## Pruebas y despliegue
 
 - `bun run lint` comprueba los tipos.

@@ -254,6 +254,21 @@ export function seed(demo: boolean): Desk {
   desk.services = [service];
   return desk;
 }
+
+export const schedulePreviewServiceId = "preview-thursday";
+
+export function seedSchedulePreview(): Desk {
+  const desk = seed(true);
+  desk.services.push(
+    newService("Martes de Oración y Doctrina", nextWeekday(2)),
+    {
+      ...newService("Jueves de Estudio Bíblico", nextWeekday(4)),
+      id: schedulePreviewServiceId,
+    },
+    { ...newService("Sábado de Alabanza", nextWeekday(6)), time: "18:00" },
+  );
+  return desk;
+}
 const obj = (o: unknown): o is Record<string, any> =>
   !!o && typeof o === "object" && !Array.isArray(o);
 const str = (x: unknown) => typeof x === "string";
