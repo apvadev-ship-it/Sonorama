@@ -1,0 +1,15 @@
+node_modules/
+.env*
+!.env.example
+*.sqlite*
+*.db*
+*.log
+*.pem
+*.key
+dist/
+build/
+release/
+web-data/
+coverage/
+docs/capturas/
+docs/*results.json

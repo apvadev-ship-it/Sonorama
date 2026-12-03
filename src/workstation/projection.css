@@ -1,0 +1,163 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@layer workstation {
+  html:has(.projectionAudience.alpha),
+  body:has(.projectionAudience.alpha),
+  .audience.projectionAudience.alpha {
+    background: transparent;
+  }
+  .audience.projectionAudience,
+  .projectionPreview {
+    container-type: inline-size;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+  }
+  .projectionPreview {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    background: repeating-conic-gradient(#242030 0 25%, #352e43 0 50%) 0 / 28px
+      28px;
+  }
+  .projectionSurface {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    paint-order: stroke fill;
+  }
+  .projectionSurface.position-top {
+    justify-content: flex-start;
+  }
+  .projectionSurface.position-bottom {
+    justify-content: flex-end;
+  }
+  .projectionMedia,
+  .projectionSlide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .projectionSurface small {
+    font-family: inherit;
+    font-size: 0.55em;
+    color: inherit;
+    display: block;
+  }
+  .projectionGuides {
+    position: absolute;
+    inset: 10%;
+    border: 1px dashed #fff9;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 0.5px),
+        #fff5 50%,
+        transparent calc(50% + 0.5px)
+      ),
+      linear-gradient(
+        transparent calc(50% - 0.5px),
+        #fff5 50%,
+        transparent calc(50% + 0.5px)
+      );
+  }
+  .projectionFields {
+    display: grid;
+    gap: 0 12px;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  }
+  .projectionFields input[type="color"] {
+    min-height: 35px;
+  }
+  .billingPlan .billingHero {
+    background: var(--violet-banner);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 19px;
+  }
+  .billingHero .eyebrow,
+  .billingHero strong,
+  .billingHero .billingPrice {
+    color: #fff;
+  }
+  .billingPlan ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .billingPlan li {
+    border-radius: 10px;
+    background: var(--soft-panel);
+    padding: 9px;
+    margin: 0;
+  }
+  .sharedEntries {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sharedEntries .sectionHead {
+    margin-bottom: 0;
+  }
+  .sharedEntries .row {
+    margin-top: 8px;
+  }
+}
+
+@layer workstation {
+  .projectionStage {
+    display: grid;
+    align-items: start;
+    gap: 14px;
+    margin-block: 12px;
+  }
+  .projectionMonitors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .projectionMonitors section {
+    min-width: 0;
+  }
+  .projectionMonitors h4 {
+    margin: 0 0 8px;
+  }
+  .projectionActions {
+    margin-top: 2px;
+  }
+  .projectionLink {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .projectionLink label {
+    flex: 1 1 240px;
+    margin-bottom: 0;
+  }
+  @media (max-width: 700px) {
+    .projectionMonitors {
+      gap: 8px;
+    }
+    .projectionMonitors h4 {
+      font-size: 0.85rem;
+    }
+  }
+}

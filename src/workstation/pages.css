@@ -1,0 +1,739 @@
+@layer workstation {
+  .screenHeading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 21px;
+  }
+  .screenHeading h1 {
+    font-size: clamp(27px, 3vw, 43px);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+  }
+  .screenHeading p {
+    margin: 2px 0 0;
+    font-weight: 520;
+  }
+  .screenCopy {
+    min-width: 0;
+    flex: 1;
+  }
+  .screenHeading > button {
+    margin-inline-start: auto;
+    min-height: 44px;
+    max-width: 100%;
+  }
+  .screenIcon {
+    color: var(--accent);
+    width: 36px;
+    height: 36px;
+  }
+  .quickActions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+  .quickActions:empty {
+    display: none;
+  }
+  .quickActions button {
+    min-width: 0;
+    min-height: 52px;
+    font-size: clamp(14px, 1.25vw, 17px);
+    box-shadow: var(--card-shadow);
+    font-weight: 700;
+  }
+  .quickActions svg {
+    width: 23px;
+    height: 23px;
+  }
+  .quickActions button:not(.primary):not(.liveButton) svg {
+    color: var(--accent);
+  }
+  .quickActions button[aria-pressed="true"] {
+    background: var(--tint);
+    border-color: transparent;
+    color: var(--accent);
+  }
+  .quickActions button[aria-pressed="true"]:hover {
+    background: var(--violet-hover);
+  }
+  .quickActions .mobileLabel {
+    display: none;
+  }
+  .homeBanner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(108px, 15%);
+    align-items: center;
+    gap: 20px;
+    padding: clamp(18px, 2.4vw, 32px);
+    background: var(--violet-banner);
+    color: #fff;
+    border-radius: var(--radius);
+  }
+  .homeBannerLabel {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    gap: 6px;
+    border-radius: 999px;
+    background: #ffffff24;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .homeBannerLabel svg,
+  .homeBanner p svg {
+    width: 16px;
+    height: 16px;
+  }
+  .homeBanner h2 {
+    margin-top: 8px;
+    font-size: clamp(25px, 3vw, 42px);
+    font-weight: 700;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .homeBanner p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    color: #faefff;
+    margin: 7px 0 17px;
+  }
+  .homeBanner .row button {
+    min-height: 44px;
+    background: #fff;
+    border-color: transparent;
+    color: #501978;
+    font-weight: 700;
+  }
+  .homeBanner .row button:hover {
+    background: #f1e7ff;
+  }
+  .homeBanner .row .heroSecondary {
+    border-color: #ffffff77;
+    background: transparent;
+    color: #fff;
+  }
+  .homeBanner .row .heroSecondary:hover {
+    background: #ffffff24;
+  }
+  .homeBanner button:focus-visible {
+    outline-color: #fff;
+  }
+  .homeBannerDate {
+    display: grid;
+    place-items: center;
+    padding: 13px;
+    border: 1px solid #ffffff42;
+    border-radius: var(--radius);
+    background: #ffffff12;
+    font-size: 12px;
+    text-transform: capitalize;
+  }
+  .homeBannerDate strong {
+    line-height: 1.2;
+    font-size: clamp(30px, 3.4vw, 48px);
+    font-variant-numeric: tabular-nums;
+  }
+  .homeGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-top: 14px;
+  }
+  .homePanel,
+  .familyPanel,
+  .familyJoin,
+  .catalogPanel {
+    min-width: 0;
+    padding: clamp(14px, 1.6vw, 21px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+  }
+  .catalogPanel .searchRow {
+    background: var(--soft-panel);
+    margin-bottom: 6px;
+  }
+  .catalogPanel .libraryRow:last-child {
+    border-bottom: 0;
+  }
+  .catalogPanel .trackTitle {
+    overflow-wrap: anywhere;
+  }
+  .catalogPanel .key {
+    border-radius: 999px;
+  }
+  .catalogTools,
+  .catalogFilters,
+  .serviceCredits,
+  .workspaceStats {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .catalogTools .searchRow {
+    flex: 1 1 250px;
+    margin: 0;
+  }
+  .catalogGoogle {
+    background: var(--tint);
+    color: var(--accent);
+    min-height: 44px;
+  }
+  .catalogFilters {
+    margin: 6px 0 15px;
+  }
+  .catalogFilters label {
+    flex: 1 1 135px;
+    max-width: 245px;
+    min-width: 0;
+  }
+  .catalogCards,
+  .weeklyCards {
+    display: grid;
+    gap: 8px;
+  }
+  .catalogCards .libraryRow,
+  .catalogCards .libraryRow:last-child,
+  .repertoirePanel .track:not(.headings),
+  .weeklyCards .schedule-agenda-item {
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--soft-panel);
+  }
+  .repertoirePanel .track:not(.headings) {
+    margin-bottom: 7px;
+  }
+  .weeklyCards .schedule-agenda-item[aria-pressed="true"] {
+    background: var(--tint);
+    border-color: #bf87f2;
+  }
+  .repertoirePanel .track .num,
+  .catalogCards .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .weekAgenda h2,
+  .repertoirePanel h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    letter-spacing: 0.11em;
+    font-size: 13px;
+  }
+  .weekAgenda h2 svg,
+  .repertoirePanel h3 svg,
+  .serviceCredits svg,
+  .workspaceStats svg,
+  .homeConnect > svg {
+    color: var(--accent);
+  }
+  .agendaLeader {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .agendaLeader svg {
+    width: 13px;
+    height: 13px;
+    color: var(--accent);
+  }
+  .serviceWorkspace {
+    display: grid;
+    grid-template-columns: minmax(215px, 0.9fr) minmax(0, 2fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .serviceWorkDetail {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+  }
+  .serviceWorkDetail .tool,
+  .serviceWorkDetail .spaced {
+    margin-top: 0;
+  }
+  .serviceWorkBanner {
+    padding: 19px;
+    background: var(--violet-banner);
+    color: #fff;
+    border-radius: var(--radius);
+  }
+  .serviceWorkBanner h2 {
+    font-size: clamp(23px, 3vw, 36px);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .serviceWorkBanner p,
+  .serviceWorkBanner .eyebrow {
+    color: #fff;
+    margin-bottom: 0;
+  }
+  .serviceCredits > div,
+  .workspaceStats > button,
+  .homeConnect {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .serviceCredits > div,
+  .workspaceStats > button {
+    flex: 1 1 130px;
+    padding: 12px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .workspaceStats {
+    margin: 0 0 14px;
+  }
+  .workspaceStats button > span,
+  .serviceCredits span {
+    display: grid;
+  }
+  .workspaceStats button strong {
+    font-size: 20px;
+    color: var(--ink);
+  }
+  .homeConnect {
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .homeConnect > div {
+    flex: 1 1 190px;
+  }
+  .homeConnect p {
+    margin-bottom: 0;
+  }
+  .familyDirectoryActions,
+  .profilePictureRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .familyDirectoryActions details,
+  .profilePictureRow > div {
+    flex: 1 1 190px;
+    min-width: 0;
+  }
+  .familyGroup {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .familyGroup:last-child {
+    border: 0;
+  }
+  .familyGroup h3 {
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+  .familyGroup p {
+    margin-bottom: 0;
+  }
+  .familyAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .profilePictureRow .profilePicture {
+    width: 64px;
+    height: 64px;
+  }
+  .profileStatus {
+    margin: 0 12px 10px;
+  }
+  .songSearchResult p {
+    white-space: pre-wrap;
+  }
+  .catalogPanel > .row:last-child {
+    margin-top: 12px;
+  }
+  .planControls {
+    justify-content: flex-start;
+    align-items: flex-end;
+  }
+  .planControls label {
+    flex: 1 1 13rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .homePanel h2,
+  .familyPanel h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(18px, 1.7vw, 23px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .homePanel h2 svg,
+  .familyPanel h2 svg {
+    color: var(--accent);
+    width: 22px;
+    height: 22px;
+  }
+  .homePanel .sectionHead {
+    margin-bottom: 12px;
+  }
+  .homeRehearsal {
+    background: var(--soft-panel);
+  }
+  .homeRehearsal p::first-letter {
+    text-transform: uppercase;
+  }
+  .progressTitle {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .homeRehearsal progress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    margin: 6px 0 11px;
+    accent-color: var(--accent);
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tint);
+  }
+  .homeRehearsal progress::-webkit-progress-bar {
+    background: var(--tint);
+  }
+  .homeRehearsal progress::-webkit-progress-value {
+    background: var(--violet);
+  }
+  .homeRehearsal progress::-moz-progress-bar {
+    background: var(--violet);
+  }
+  .homeRehearsal .textButton {
+    min-height: 44px;
+    color: var(--accent);
+  }
+  .familyTabs button {
+    position: relative;
+  }
+  .familyTabs .unreadCount {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 3px;
+    color: #fff;
+    background: var(--violet);
+  }
+  .familyJoin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+    background: var(--soft-panel);
+  }
+  .familyJoin p {
+    margin: 0;
+  }
+  .familyPanel > h2 {
+    margin-bottom: 13px;
+  }
+  .familyProfile {
+    margin: 0 0 14px;
+    border: 1px solid var(--line);
+    background: var(--soft-panel);
+    border-radius: var(--radius);
+  }
+  .familyProfile > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .familyProfile > summary::-webkit-details-marker {
+    display: none;
+  }
+  .familyProfile > summary svg:last-child {
+    margin-inline-start: auto;
+  }
+  .familyProfile[open] > summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  .familyProfile > form {
+    padding: 0 12px 12px;
+  }
+  .familyDirectory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 9px;
+  }
+  .familyMember,
+  .familyNote {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-width: 0;
+  }
+  .familyMember div,
+  .familyNote .trackTitle,
+  .familyMessage header div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .familyMember small,
+  .familyMessage small {
+    display: block;
+  }
+  .familyNote {
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .familyNote .trackTitle {
+    flex: 1 1 160px;
+  }
+  .familyAvatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .familyFeed {
+    max-width: 950px;
+  }
+  .messageList {
+    max-height: 48dvh;
+    overflow: auto;
+    padding: 2px 3px 8px;
+  }
+  .familyMessage {
+    margin: 0 0 8px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+  .familyMessage.announcement {
+    border-inline-start: 4px solid var(--accent);
+    background: var(--soft-panel);
+  }
+  .familyMessage p {
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .familyMessage header,
+  .messageActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .familyMessage .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .familyMessage .pill svg {
+    width: 13px;
+  }
+  .familyMessage .pill[data-confirmed="true"] {
+    color: var(--success-ink);
+    background: var(--success-bg);
+  }
+  .familyShift {
+    background: var(--soft-panel);
+  }
+  .familyShift h3 {
+    overflow-wrap: anywhere;
+  }
+  .familyShift .sectionHead {
+    margin-bottom: 5px;
+  }
+  .familyShift .sectionHead .pill {
+    white-space: nowrap;
+  }
+  .familyShiftActions,
+  .familyComposerActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+  }
+  .familyShiftActions button,
+  .familyComposer button,
+  .familyNote button,
+  .messageActions button {
+    min-height: 44px;
+  }
+  .messageActions {
+    margin-top: 8px;
+  }
+  .messageActions button {
+    min-width: 44px;
+    padding: 6px 9px;
+  }
+  .messageActions button[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--tint);
+  }
+  .familyComposer {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .familyComposerActions label {
+    flex: 1 1 125px;
+    min-width: 0;
+    margin: 0;
+  }
+  .familyComposerActions select {
+    width: 100%;
+  }
+  @media (max-width: 850px) {
+    .screenHeading {
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .screenCopy {
+      flex-basis: min(100%, 165px);
+    }
+    .screenHeading h1 {
+      font-size: clamp(26px, 6vw, 33px);
+    }
+    .screenHeading p {
+      font-size: 13px;
+    }
+    .screenHeading > button {
+      margin-inline-start: 0;
+    }
+    .screenIcon,
+    .quickActions .desktopLabel {
+      display: none;
+    }
+    .quickActions .mobileLabel {
+      display: inline;
+    }
+    .quickActions {
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .quickActions button {
+      flex-direction: column;
+      gap: 4px;
+      min-height: 60px;
+      padding: 6px 4px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .quickActions svg {
+      width: 21px;
+      height: 21px;
+    }
+    .quickActions .shortcutPrimary {
+      background: var(--tint);
+      border-color: var(--tint);
+      color: var(--accent);
+    }
+    .quickActions .shortcutPrimary:hover {
+      background: var(--violet-hover);
+    }
+  }
+  @media (max-width: 750px) {
+    .serviceWorkspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .weeklyCards {
+      max-height: 264px;
+      overflow-y: auto;
+      padding: 3px;
+    }
+    .catalogGoogle {
+      width: 100%;
+    }
+    .workspaceStats > button {
+      flex: 1 1 80px;
+      padding: 8px;
+    }
+    .workspaceStats small {
+      font-size: 11px;
+    }
+    .homeBanner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .homeBannerDate {
+      display: none;
+    }
+    .homeBanner p {
+      font-size: 12.5px;
+    }
+    .homeBanner .row button {
+      font-size: 12.5px;
+      padding-inline: 9px;
+    }
+    .homeGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .homeRehearsal {
+      grid-row: 1;
+    }
+    .familyShiftActions button {
+      flex: 1 1 auto;
+    }
+    .familyComposerActions button {
+      width: 100%;
+    }
+    .messageList {
+      max-height: 40dvh;
+    }
+  }
+  @media (max-width: 470px) {
+    .homePage .screenHeading > button {
+      font-size: 12px;
+      padding-inline: 8px;
+      gap: 3px;
+    }
+    .homePage .screenHeading > button svg {
+      width: 14px;
+    }
+  }
+}
+
+@layer workstation {
+  .libraryActions {
+    margin-block: 12px 8px;
+  }
+}
+
+@layer workstation {
+  .songResultPreview {
+    max-height: 260px;
+    overflow: auto;
+    margin-block: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+}

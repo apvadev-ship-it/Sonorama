@@ -1,0 +1,38 @@
+services:
+  sonorama:
+    build:
+      context: ../..
+      dockerfile: deploy/web/Dockerfile
+    environment:
+      SONORAMA_ORIGIN: https://${SONORAMA_DOMAIN:?Indica el dominio público de Sonorama}
+      SONORAMA_TRUST_PROXY: "1"
+      SONORAMA_BILLING_MODE: ${SONORAMA_BILLING_MODE:-off}
+      SONORAMA_MP_ACCESS_TOKEN: ${SONORAMA_MP_ACCESS_TOKEN:-}
+      SONORAMA_MP_WEBHOOK_SECRET: ${SONORAMA_MP_WEBHOOK_SECRET:-}
+      SONORAMA_GOOGLE_CLIENT_ID: ${SONORAMA_GOOGLE_CLIENT_ID:-}
+      SONORAMA_GOOGLE_CLIENT_SECRET: ${SONORAMA_GOOGLE_CLIENT_SECRET:-}
+      SONORAMA_GEMINI_API_KEY: ${SONORAMA_GEMINI_API_KEY:-}
+      SONORAMA_GEMINI_MODEL: ${SONORAMA_GEMINI_MODEL:-}
+    volumes:
+      - church-data:/data
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SONORAMA_DOMAIN: ${SONORAMA_DOMAIN:?Indica el dominio público de Sonorama}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+    depends_on:
+      - sonorama
+    restart: unless-stopped
+volumes:
+  church-data:
+  proxy-data:
+  proxy-config:
+
+

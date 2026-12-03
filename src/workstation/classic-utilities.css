@@ -1,0 +1,30 @@
+@layer theme, base, workstation, components, utilities;
+@import "tailwindcss" source(none);
+@source "../components/CultoSync.tsx";
+@source "../components/CfaLogo.tsx";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-slate-750: oklch(32.6% 0.043 258.7);
+  --color-slate-850: oklch(24.4% 0.042 262.9);
+  --color-indigo-850: oklch(37.9% 0.17 278);
+  --text-2xs: 0.6875rem;
+}
+@layer workstation {
+  .classicSurface button {
+    border: 0 solid transparent;
+    background: transparent;
+    min-height: 0;
+    min-width: 0;
+    border-radius: 0;
+    padding: 0;
+    display: inline;
+    color: inherit;
+    font: inherit;
+  }
+  .classicSurface button:disabled {
+    cursor: default;
+  }
+  .classicSurface p {
+    margin: 0;
+  }
+}

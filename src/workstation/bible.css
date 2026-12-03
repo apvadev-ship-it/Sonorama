@@ -1,0 +1,112 @@
+@layer workstation {
+  .bibleToolbar,
+  .bibleNavigator,
+  .bibleWorkspace {
+    display: grid;
+    gap: 12px;
+  }
+  .bibleToolbar {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .bibleToolbar .searchRow {
+    margin: 0;
+  }
+  .bibleToolbar label,
+  .bibleNavigator label {
+    margin: 0;
+    min-width: 0;
+  }
+  .bibleShortcuts {
+    margin-top: 10px;
+  }
+  .bibleNavigator,
+  .bibleChapter {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .bibleNavigator {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    margin-block: 16px;
+  }
+  .bibleWorkspace {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .bibleChapter {
+    padding: 14px;
+  }
+  .bibleChapter h3,
+  .biblePreview .sectionHead {
+    margin-bottom: 10px;
+  }
+  .bibleVerses,
+  .bibleSearchResults {
+    max-height: min(60vh, 36rem);
+    overflow: auto;
+    display: grid;
+    gap: 6px;
+    scrollbar-gutter: stable;
+  }
+  .bibleSearchResults {
+    margin-top: 10px;
+  }
+  .bibleVerses button {
+    display: grid;
+    grid-template-columns: 2em minmax(0, 1fr);
+    align-items: start;
+    padding: 10px;
+    text-align: left;
+    justify-content: start;
+    border-radius: 12px;
+  }
+  .bibleVerses button[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  }
+  .bibleVerses button strong {
+    color: var(--accent);
+  }
+  .biblePreview blockquote > div + div {
+    margin-top: 0.7em;
+  }
+  .bibleSelection {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .bibleSlides {
+    margin-top: 12px;
+    justify-content: space-between;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--soft-panel);
+  }
+  .bibleSlides button {
+    min-width: 44px;
+  }
+  .bibleCredit {
+    margin-top: 14px;
+    font-size: 0.83rem;
+  }
+  @media (max-width: 760px) {
+    .bibleToolbar,
+    .bibleWorkspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .biblePreview {
+      grid-row: 1;
+    }
+  }
+  @media (max-width: 400px) {
+    .bibleNavigator {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bibleNavigator label:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
