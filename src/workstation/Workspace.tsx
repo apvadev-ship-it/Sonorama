@@ -171,8 +171,11 @@ export function Workspace() {
   const [googleReturn] = useState(
     () => new URLSearchParams(location.search).get("google") || "",
   );
+  const [accessRequested] = useState(
+    () => new URLSearchParams(location.search).get("acceso") === "1",
+  );
   const [center, setCenter] = useState(() =>
-    Boolean(urlInvite() || googleReturn),
+    Boolean(urlInvite() || googleReturn || accessRequested),
   );
   const [centerJoin, setCenterJoin] = useState(Boolean(urlInvite()));
   function showCenter(intent?: "join") {
@@ -180,11 +183,13 @@ export function Workspace() {
     setCenter(true);
   }
   useEffect(() => {
-    if (!googleReturn) return;
+    if (!googleReturn && !accessRequested) return;
     const url = new URL(location.href);
     url.searchParams.delete("google");
+    url.searchParams.delete("acceso");
+    url.searchParams.set("panel", "1");
     history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }, [googleReturn]);
+  }, [googleReturn, accessRequested]);
   const [paymentReturn] = useState(
     () => new URLSearchParams(location.search).get("suscripcion") === "volver",
   );
@@ -194,14 +199,19 @@ export function Workspace() {
     setPlanOpen(true);
   };
   useEffect(() => {
-    if (paymentReturn)
-      history.replaceState(null, "", location.pathname + location.hash);
+    if (!paymentReturn) return;
+    const url = new URL(location.href);
+    url.searchParams.delete("suscripcion");
+    url.searchParams.set("panel", "1");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
   }, [paymentReturn]);
   function openChurch(selection: Selection | null) {
     rememberChurch(selection);
     setSelected(selection);
     if (selection && invite) {
-      history.replaceState(null, "", location.pathname + location.search);
+      const url = new URL(location.href);
+      url.searchParams.set("panel", "1");
+      history.replaceState(null, "", url.pathname + url.search);
       setInvite("");
     }
     if (selection) setCenter(false);

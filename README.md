@@ -12,7 +12,7 @@ bun run build
 bun run start
 ```
 
-Abre [Sonorama local](http://127.0.0.1:4173). Desde el menú de cuenta puedes crear tu iglesia e invitar a integrantes con un código. En **Cultos → Configurar horarios** elige los turnos de mañana y tarde de cada día.
+Abre la [portada pública](http://127.0.0.1:4173/) o entra directamente al [panel](http://127.0.0.1:4173/?panel=1). Desde el menú de cuenta puedes crear tu iglesia e invitar a integrantes con un código. En **Cultos → Configurar horarios** elige los turnos de mañana y tarde de cada día.
 
 Para activar Gemini, Google o Mercado Pago, copia `.env.example` a `.env.local` y configura las credenciales en el servidor. Cada instalación crea su propia biblioteca y sus propias cuentas.
 

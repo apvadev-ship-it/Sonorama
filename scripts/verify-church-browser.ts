@@ -76,7 +76,9 @@ try {
     "Administrador crea una iglesia e invita a una cuenta móvil",
     async () => {
       await director.goto(origin);
-      await button(director, "Iglesias").click();
+      await director.getByRole("link", { name: "Iniciar sesión", exact: true }).click();
+      await director.getByRole("dialog", { name: "Iglesias", exact: true }).waitFor();
+      assert.equal(new URL(director.url()).search, "?panel=1");
       assert.equal(
         await director.getByLabel("Código de invitación de tu iglesia").count(),
         0,
@@ -122,7 +124,9 @@ try {
         path: "docs/capturas/iglesia-invitacion-escritorio.png",
       });
       await button(director, "Cerrar").click();
-      await musician.goto(origin);
+      await musician.goto(musicLink);
+      assert.equal(await musician.getByLabel("Código de invitación de tu iglesia").inputValue(), code.replaceAll("-", ""));
+      await musician.goto(origin + "/?panel=1");
       await button(musician, "Equipo").click();
       await button(musician, "Unirme con un código").click();
       await musician
@@ -431,8 +435,7 @@ try {
       });
       try {
         const alternate = await session.newPage();
-        await alternate.goto(origin);
-        await button(alternate, "Iglesias").click();
+        await alternate.goto(origin + "/?panel=1&acceso=1");
         await alternate.getByLabel("Usuario", { exact: true }).fill("mila");
         await alternate
           .getByLabel("Contraseña", { exact: true })

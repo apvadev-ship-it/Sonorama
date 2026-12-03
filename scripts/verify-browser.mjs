@@ -62,6 +62,18 @@ async function check(name, fn) {
   console.log("OK", name);
 }
 try {
+  await check("Portada pública y acceso al panel en escritorio y celular", async () => {
+    await page.goto(url);
+    await visible(page.getByRole("heading", { name: /Prepara el culto/ }));
+    await page.screenshot({ path: path.join(dir, "portada-escritorio.png"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await visible(page.getByRole("link", { name: "Iniciar sesión" }));
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: path.join(dir, "portada-celular.png"), fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("link", { name: "Abrir el panel" }).click();
+    await visible(page.getByRole("heading", { name: "Mi espacio musical" }));
+  });
   await page.goto(url + "/?muestra=1");
   await visible(page.getByRole("heading", { name: "Mi espacio musical" }));
   await check(
@@ -430,7 +442,7 @@ try {
       await by("Comenzar ensayo").click();
       await visible(page.getByRole("heading", { name: "Ensayo 1" }));
       const tab = await context.newPage();
-      await tab.goto(url);
+      await tab.goto(url + "/?panel=1");
       await visible(tab.getByRole("heading", { name: "Domingo de prueba" }));
       await tab.close();
     },
@@ -464,7 +476,7 @@ try {
       await page.setViewportSize({ width: 1440, height: 900 });
       await by("Mi equipo").click();
       const other = await context.newPage();
-      await other.goto(url);
+      await other.goto(url + "/?panel=1");
       await other
         .getByRole("button", { name: "Mi equipo", exact: true })
         .click();
