@@ -13,6 +13,11 @@ const periods = [
   { name: "Mañana", initial: "10:00", start: "00:00", end: "11:59" },
   { name: "Tarde", initial: "18:00", start: "12:00", end: "23:59" },
 ];
+export const suggestedServices = [
+  { day: 4, period: 1, time: "19:00" },
+  { day: 6, period: 1, time: "18:00" },
+  { day: 0, period: 0, time: "10:00" },
+];
 
 function scheduleSlots(services: Service[]) {
   return mondayFirst.flatMap((day) =>
@@ -41,13 +46,26 @@ export function WeeklySchedule({
   desk,
   save,
   close,
+  useSuggestion = false,
 }: {
   desk: Desk;
   save: (services: Service[]) => Promise<void>;
   close: () => void;
+  useSuggestion?: boolean;
 }) {
   const [revision] = useState(desk.rev);
-  const [slots, setSlots] = useState(() => scheduleSlots(desk.services));
+  const [slots, setSlots] = useState(() =>
+    scheduleSlots(desk.services).map((slot) => {
+      const suggested =
+        useSuggestion &&
+        suggestedServices.find(
+          (item) => item.day === slot.day && item.period === slot.period,
+        );
+      return suggested && !slot.active
+        ? { ...slot, active: true, entries: [{ id: "", time: suggested.time }] }
+        : slot;
+    }),
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const original = new Map(desk.services.map((item) => [item.id, item]));

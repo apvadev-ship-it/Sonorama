@@ -229,6 +229,14 @@ export function useOutput(church?: string) {
     if (!wasOpen) openScreen();
     else send();
   }
+  function prepareScreen() {
+    if (room.current || (win.current && !win.current.closed)) return;
+    const frame: Frame = { lines: [] };
+    current.current = { ...current.current, frame, blank: false };
+    setBlank(false);
+    setFrame(frame);
+    openScreen();
+  }
   function blackout() {
     current.current = { ...current.current, blank: !current.current.blank };
     setBlank(current.current.blank);
@@ -237,6 +245,7 @@ export function useOutput(church?: string) {
   return {
     show,
     openScreen,
+    prepareScreen,
     close,
     blackout,
     active,

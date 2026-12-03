@@ -1421,7 +1421,7 @@ function DeskView({
                           <button
                             onClick={() => songPhotoPicker.current?.click()}
                           >
-                            <Camera /> Subir foto
+                            <Camera /> Escanear foto con IA
                           </button>
                           <input
                             ref={songPhotoPicker}
@@ -1703,6 +1703,7 @@ function DeskView({
                     <ProjectionControls
                       output={proj}
                       openBible={() => navigate("bible")}
+                      openSongs={() => navigate("library")}
                     />
                   ) : (
                     <div className="row">
@@ -2013,6 +2014,7 @@ function DeskView({
               {tab === "bible" && (
                 <Bible
                   project={projectable ? proj.show : undefined}
+                  prepareScreen={projectable ? proj.prepareScreen : undefined}
                   initial={bibleQuery}
                   space={space}
                 />

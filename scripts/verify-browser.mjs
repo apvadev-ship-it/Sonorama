@@ -323,6 +323,15 @@ try {
       const audience = await popup;
       await visible(audience.getByText("Juan 3:16 · RV1909"));
       await by("Cerrar salida").click();
+      await page.locator(".bibleDesk h1").click();
+      await page.keyboard.press("/");
+      const quick = page.getByLabel("Referencia o palabras");
+      assert.equal(await quick.evaluate((input) => input === document.activeElement), true);
+      await quick.fill("Jn 3 17");
+      const quickOutput = context.waitForEvent("page");
+      await by("Buscar y proyectar").click();
+      await visible((await quickOutput).getByText("Juan 3:17 · RV1909", { exact: true }));
+      await by("Cerrar salida").click();
       await by("Mi repertorio").click();
       await by("Preparar este culto para usar sin internet").click();
       await visible(page.getByText(/Disponible sin internet:/));
@@ -359,7 +368,7 @@ try {
         0,
       );
       const choosingPhoto = page.waitForEvent("filechooser");
-      await by("Subir foto").click();
+      await by("Escanear foto con IA").click();
       await (await choosingPhoto).setFiles("public/icon-192.png");
       const photoImport = page.getByRole("dialog", {
         name: "Importar cancionero",

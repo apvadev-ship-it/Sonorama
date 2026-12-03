@@ -172,9 +172,11 @@ async function png(state: ProjectionState, transparent: boolean) {
 export function ProjectionControls({
   output,
   openBible,
+  openSongs,
 }: {
   output: ReturnType<typeof useOutput>;
   openBible: () => void;
+  openSongs: () => void;
 }) {
   const [guides, setGuides] = useState(true);
   const [notice, setNotice] = useState("");
@@ -271,33 +273,12 @@ export function ProjectionControls({
         </span>
       </div>
       <div
-        className="row projectionPresets"
+        className="row projectionSources"
         role="group"
-        aria-label="Estilos rápidos"
+        aria-label="Contenido para proyectar"
       >
-        <button
-          onClick={() => {
-            setDraft({ ...projectionDefaults });
-            setAlpha(false);
-          }}
-        >
-          Pantalla de iglesia
-        </button>
-        <button
-          onClick={() => {
-            setDraft({
-              ...projectionDefaults,
-              position: "bottom",
-              size: 56,
-              stroke: 2,
-              shadowBlur: 10,
-            });
-            setAlpha(true);
-          }}
-        >
-          Letras para streaming
-        </button>
         <button onClick={openBible}>Abrir Biblia</button>
+        <button onClick={openSongs}>Abrir canciones</button>
       </div>
       <div className="projectionStage">
         <div className="projectionMonitors">
@@ -352,6 +333,15 @@ export function ProjectionControls({
           <button onClick={output.openScreen}>
             <Monitor /> Abrir pantalla local
           </button>
+          {!hasContent && !slide && !message.length && (
+            <button
+              onClick={() =>
+                project({ lines: ["Sonorama · Prueba de pantalla"] })
+              }
+            >
+              Probar con texto
+            </button>
+          )}
           <button
             className="primary"
             disabled={connecting || Boolean(output.link)}
@@ -373,6 +363,52 @@ export function ProjectionControls({
           </button>
         </div>
       </div>
+      {output.link && (
+        <div>
+          <p>
+            Pega el enlace transparente en una Fuente de navegador de OBS. Para
+            pantallas usa el enlace con fondo.
+          </p>
+          {[
+            ["obs", "Enlace para OBS (transparente)"],
+            ["pantalla", "Enlace para pantalla (con fondo)"],
+          ].map(([mode, label]) => (
+            <div key={mode} className="projectionLink">
+              <label>
+                {label}
+                <input
+                  readOnly
+                  value={webLink(mode)}
+                  onFocus={(e) => e.target.select()}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(webLink(mode));
+                    setStatus("Enlace copiado.");
+                  } catch {
+                    setStatus("Selecciona el enlace y cópialo manualmente.");
+                  }
+                }}
+              >
+                Copiar enlace {mode === "obs" ? "para OBS" : "para pantalla"}
+              </button>
+              <a
+                className="button"
+                href={webLink(mode)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {mode === "obs"
+                  ? "Probar salida de OBS"
+                  : "Abrir pantalla con fondo"}
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
       <details className="tool">
         <summary>Temas de proyección</summary>
         <form
@@ -510,176 +546,161 @@ export function ProjectionControls({
           </div>
         )}
       </div>
-      <div className="projectionFields">
-        <label>
-          Transición
-          <select
-            value={style.transition}
-            onChange={(event) => update("transition", event.target.value)}
+      <details className="tool">
+        <summary>Diseño y ajustes de proyección</summary>
+        <div
+          className="row projectionPresets"
+          role="group"
+          aria-label="Estilos rápidos"
+        >
+          <button
+            onClick={() => {
+              setDraft({ ...projectionDefaults });
+              setAlpha(false);
+            }}
           >
-            <option value="none">Sin transición</option>
-            <option value="fade">Fundido</option>
-            <option value="rise">Entrada desde abajo</option>
-            <option value="zoom">Acercamiento</option>
-          </select>
-        </label>
-        <label>
-          Duración de transición (ms)
-          <input
-            type="number"
-            min={100}
-            max={1200}
-            step={50}
-            disabled={style.transition === "none"}
-            value={style.transitionMs}
-            onChange={(event) =>
-              update("transitionMs", event.target.valueAsNumber)
-            }
-          />
-        </label>
-        <label>
-          Tipografía
-          <select
-            value={style.font}
-            onChange={(e) =>
-              update("font", e.target.value as ProjectionStyle["font"])
-            }
+            Pantalla de iglesia
+          </button>
+          <button
+            onClick={() => {
+              setDraft({
+                ...projectionDefaults,
+                position: "bottom",
+                size: 56,
+                stroke: 2,
+                shadowBlur: 10,
+              });
+              setAlpha(true);
+            }}
           >
-            {projectionFonts.map((font) => (
-              <option key={font}>{font}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Posición
-          <select
-            value={style.position}
-            onChange={(e) => update("position", e.target.value)}
-          >
-            <option value="top">Arriba</option>
-            <option value="center">Centro</option>
-            <option value="bottom">Abajo</option>
-          </select>
-        </label>
-        <label>
-          Alineación
-          <select
-            value={style.align}
-            onChange={(e) => update("align", e.target.value)}
-          >
-            <option value="left">Izquierda</option>
-            <option value="center">Centro</option>
-            <option value="right">Derecha</option>
-          </select>
-        </label>
-        {(
-          [
-            ["size", "Tamaño", 24, 150, 1],
-            ["weight", "Grosor", 400, 900, 100],
-            ["margin", "Margen (%)", 2, 22, 1],
-            ["lineHeight", "Interlineado", 1, 2, 0.1],
-            ["stroke", "Borde", 0, 10, 1],
-            ["shadowBlur", "Sombra", 0, 40, 1],
-          ] as const
-        ).map(([key, name, min, max, step]) => (
-          <label key={key}>
-            {name}
+            Letras para streaming
+          </button>
+        </div>
+        <div className="projectionFields">
+          <label>
+            Transición
+            <select
+              value={style.transition}
+              onChange={(event) => update("transition", event.target.value)}
+            >
+              <option value="none">Sin transición</option>
+              <option value="fade">Fundido</option>
+              <option value="rise">Entrada desde abajo</option>
+              <option value="zoom">Acercamiento</option>
+            </select>
+          </label>
+          <label>
+            Duración de transición (ms)
             <input
               type="number"
-              min={min}
-              max={max}
-              step={step}
-              value={style[key]}
-              onChange={(e) => update(key, e.target.valueAsNumber)}
-            />
-          </label>
-        ))}
-        {(
-          [
-            ["color", "Letra"],
-            ["background", "Fondo"],
-            ["outline", "Color del borde"],
-            ["shadow", "Color de sombra"],
-          ] as const
-        ).map(([key, name]) => (
-          <label key={key}>
-            {name}
-            <input
-              type="color"
-              value={style[key]}
-              onChange={(e) => update(key, e.target.value)}
-            />
-          </label>
-        ))}
-      </div>
-      <label>
-        Imagen de fondo
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (file)
-              try {
-                update("image", await imageData(file));
-                setStatus("Fondo listo en la vista previa.");
-              } catch (error) {
-                setStatus((error as Error).message);
+              min={100}
+              max={1200}
+              step={50}
+              disabled={style.transition === "none"}
+              value={style.transitionMs}
+              onChange={(event) =>
+                update("transitionMs", event.target.valueAsNumber)
               }
-          }}
-        />
-      </label>
-      {style.image && (
-        <button onClick={() => update("image", "")}>
-          Quitar imagen de fondo
-        </button>
-      )}
-      {output.link && (
-        <div>
-          <p>
-            Pega el enlace transparente en una Fuente de navegador de OBS. Para
-            pantallas usa el enlace con fondo.
-          </p>
-          {[
-            ["obs", "Enlace para OBS (transparente)"],
-            ["pantalla", "Enlace para pantalla (con fondo)"],
-          ].map(([mode, label]) => (
-            <div key={mode} className="projectionLink">
-              <label>
-                {label}
-                <input
-                  readOnly
-                  value={webLink(mode)}
-                  onFocus={(e) => e.target.select()}
-                />
-              </label>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(webLink(mode));
-                    setStatus("Enlace copiado.");
-                  } catch {
-                    setStatus("Selecciona el enlace y cópialo manualmente.");
-                  }
-                }}
-              >
-                Copiar enlace {mode === "obs" ? "para OBS" : "para pantalla"}
-              </button>
-              <a
-                className="button"
-                href={webLink(mode)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {mode === "obs"
-                  ? "Probar salida de OBS"
-                  : "Abrir pantalla con fondo"}
-              </a>
-            </div>
+            />
+          </label>
+          <label>
+            Tipografía
+            <select
+              value={style.font}
+              onChange={(e) =>
+                update("font", e.target.value as ProjectionStyle["font"])
+              }
+            >
+              {projectionFonts.map((font) => (
+                <option key={font}>{font}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Posición
+            <select
+              value={style.position}
+              onChange={(e) => update("position", e.target.value)}
+            >
+              <option value="top">Arriba</option>
+              <option value="center">Centro</option>
+              <option value="bottom">Abajo</option>
+            </select>
+          </label>
+          <label>
+            Alineación
+            <select
+              value={style.align}
+              onChange={(e) => update("align", e.target.value)}
+            >
+              <option value="left">Izquierda</option>
+              <option value="center">Centro</option>
+              <option value="right">Derecha</option>
+            </select>
+          </label>
+          {(
+            [
+              ["size", "Tamaño", 24, 150, 1],
+              ["weight", "Grosor", 400, 900, 100],
+              ["margin", "Margen (%)", 2, 22, 1],
+              ["lineHeight", "Interlineado", 1, 2, 0.1],
+              ["stroke", "Borde", 0, 10, 1],
+              ["shadowBlur", "Sombra", 0, 40, 1],
+            ] as const
+          ).map(([key, name, min, max, step]) => (
+            <label key={key}>
+              {name}
+              <input
+                type="number"
+                min={min}
+                max={max}
+                step={step}
+                value={style[key]}
+                onChange={(e) => update(key, e.target.valueAsNumber)}
+              />
+            </label>
+          ))}
+          {(
+            [
+              ["color", "Letra"],
+              ["background", "Fondo"],
+              ["outline", "Color del borde"],
+              ["shadow", "Color de sombra"],
+            ] as const
+          ).map(([key, name]) => (
+            <label key={key}>
+              {name}
+              <input
+                type="color"
+                value={style[key]}
+                onChange={(e) => update(key, e.target.value)}
+              />
+            </label>
           ))}
         </div>
-      )}
+        <label>
+          Imagen de fondo
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (file)
+                try {
+                  update("image", await imageData(file));
+                  setStatus("Fondo listo en la vista previa.");
+                } catch (error) {
+                  setStatus((error as Error).message);
+                }
+            }}
+          />
+        </label>
+        {style.image && (
+          <button onClick={() => update("image", "")}>
+            Quitar imagen de fondo
+          </button>
+        )}
+      </details>
       {status && <p role="status">{status}</p>}
     </section>
   );

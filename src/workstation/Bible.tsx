@@ -127,10 +127,12 @@ function verseSlides(passage: [string, string][], perSlide: number) {
 }
 export function Bible({
   project,
+  prepareScreen,
   initial = "",
   space,
 }: {
   project?: (f: Frame) => void;
+  prepareScreen?: () => void;
   initial?: string;
   space: string;
 }) {
@@ -163,6 +165,7 @@ export function Bible({
       ? loaded.data
       : undefined;
   const [query, setQuery] = useState(initial);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [testament, setTestament] = useState<Testament>("all");
   const [results, setResults] = useState<VerseHit[]>();
   const [status, setStatus] = useState("");
@@ -226,12 +229,11 @@ export function Bible({
     setStatus("");
   }
 
-  async function search(q: string) {
+  async function search(q: string, send = false) {
     const job = ++request.current;
     const s = fold(q);
-    const ref = /^(.+?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?$/.exec(
-      s,
-    );
+    const ref =
+      /^(.+?)\s*(\d+)(?:(?:\s*[:.]\s*|\s+)(\d+)(?:\s*[-–]\s*(\d+))?)?$/.exec(s);
     setError("");
     setResults(undefined);
     setStatus("Buscando…");
@@ -240,6 +242,7 @@ export function Bible({
         const requested = bookName(ref[1].trim());
         const ix = names.findIndex((name) => fold(name) === requested);
         if (ix >= 0) {
+          if (send) prepareScreen?.();
           const selected = await getBook(edition, ix);
           if (job !== request.current) return;
           const verses = selected[ref[2]];
@@ -247,10 +250,32 @@ export function Bible({
           const end = ref[4];
           if (verses?.[start] && (!end || (verses[end] && +end >= +start))) {
             select(ix, ref[2], start, end && end !== start ? end : undefined);
+            if (send && project) {
+              const first = verseSlides(
+                Object.entries(verses).filter(
+                  ([n]) => +n >= +start && +n <= +(end ?? start),
+                ),
+                perSlide,
+              )[0];
+              if (first)
+                project({
+                  lines: first.lines,
+                  reference: `${names[ix]} ${ref[2]}:${first.first}${first.first === first.last ? "" : "–" + first.last} · ${edition}`,
+                });
+            }
             return;
           }
         }
         setStatus("Referencia no encontrada en " + edition + ".");
+        return;
+      }
+      if (send) {
+        setStatus("Escribe una cita como Jn 3:16 para proyectarla.");
+        return;
+      }
+      const exactBook = names.findIndex((name) => fold(name) === bookName(s));
+      if (exactBook >= 0) {
+        select(exactBook, "1", "1");
         return;
       }
       if (s.length < 3) {
@@ -307,6 +332,36 @@ export function Bible({
       request.current++;
     };
   }, [names, initial]);
+  useEffect(() => {
+    const quickFind = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest(
+            "input, textarea, select, button, dialog, [contenteditable]",
+          ))
+      )
+        return;
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      searchInput.current?.focus();
+      searchInput.current?.select();
+    };
+    window.addEventListener("keydown", quickFind);
+    return () => window.removeEventListener("keydown", quickFind);
+  }, []);
+  const bookSuggestions =
+    !results &&
+    /^[1-3]?[a-z áéíóúüñ.]+$/i.test(query.trim()) &&
+    bookName(query).length >= 2
+      ? names
+          .map((name, index) => ({ name, index }))
+          .filter(({ name }) => fold(name).startsWith(bookName(query)))
+          .slice(0, 5)
+      : [];
 
   const verseList = Object.entries(data?.[chapter] ?? {});
   const verseNumber = verseList.findIndex(([number]) => number === verse);
@@ -385,9 +440,21 @@ export function Bible({
         >
           <Search />
           <input
+            ref={searchInput}
             aria-label="Referencia o palabras"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                (event.ctrlKey || event.metaKey) &&
+                project &&
+                names.length
+              ) {
+                event.preventDefault();
+                void search(query, true);
+              }
+            }}
             placeholder="Jn 3:16, Salmos 23 o palabras del texto"
             autoComplete="off"
           />
@@ -407,7 +474,32 @@ export function Bible({
           </select>
         </label>
       </div>
+      {bookSuggestions.length > 0 && (
+        <div className="row bibleShortcuts" aria-label="Libros sugeridos">
+          {bookSuggestions.map(({ name, index }) => (
+            <button
+              key={name}
+              onClick={() => {
+                select(index, "1", "1");
+                setQuery(`${name} `);
+                searchInput.current?.focus();
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="row bibleShortcuts">
+        {project && (
+          <button
+            type="button"
+            disabled={!names.length || !/\d\s*[:. ]\s*\d/.test(query)}
+            onClick={() => void search(query, true)}
+          >
+            <Monitor /> Buscar y proyectar
+          </button>
+        )}
         <label>
           Buscar palabras en
           <select

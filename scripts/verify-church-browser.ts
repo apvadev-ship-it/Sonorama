@@ -232,6 +232,7 @@ try {
         const overlay = await external.newPage(),
           screen = await external.newPage();
         await Promise.all([overlay.goto(url), screen.goto(screenUrl)]);
+        await director.getByText("Diseño y ajustes de proyección", { exact: true }).click();
         await director
           .getByRole("combobox", { name: /^Tipografía/ })
           .selectOption("Montserrat");
@@ -652,6 +653,12 @@ try {
       await button(director, "Cerrar").click();
       await button(director, "Cultos de la Iglesia").click();
       await heading(director, "Cultos de la Iglesia");
+      await button(director, "Usar horario sugerido").click();
+      const suggestions = director.getByRole("dialog", { name: "Configurar horarios" });
+      for (const name of ["Jueves · tarde", "Sábado · tarde", "Domingo · mañana"]) {
+        assert(await suggestions.getByRole("checkbox", { name, exact: true }).isChecked());
+      }
+      await suggestions.getByRole("button", { name: "Cancelar", exact: true }).click();
       await button(director, "Configurar horarios").click();
       const schedule = director.getByRole("dialog", { name: "Configurar horarios" });
       assert.deepEqual(await schedule.getByRole("rowheader").allTextContents(), [

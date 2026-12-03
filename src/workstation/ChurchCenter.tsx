@@ -182,6 +182,8 @@ export function ChurchCenter({
           )}
           {mode !== "recover" && (
             <button
+              className={google ? "primary" : ""}
+              type="button"
               disabled={busy || !google}
               onClick={() =>
                 void perform(async () => {

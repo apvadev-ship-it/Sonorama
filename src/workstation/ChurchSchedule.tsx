@@ -34,7 +34,7 @@ import type { LiveState } from "./church-model";
 import { Dialog } from "./dialog";
 import { timeLabel } from "./Plans";
 import { SectionHeading } from "./SectionHeading";
-import { WeeklySchedule } from "./WeeklySchedule";
+import { suggestedServices, WeeklySchedule } from "./WeeklySchedule";
 
 type Props = {
   desk: Desk;
@@ -133,7 +133,9 @@ export function ChurchSchedule({
   const [agenda, setAgenda] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState("all");
-  const [schedule, setSchedule] = useState(false);
+  const [schedule, setSchedule] = useState<"weekly" | "suggested" | false>(
+    false,
+  );
   const [picker, setPicker] = useState(false);
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(false);
@@ -253,7 +255,7 @@ export function ChurchSchedule({
               aria-label="Configurar horarios"
               onClick={() => {
                 setError("");
-                setSchedule(true);
+                setSchedule("weekly");
               }}
             >
               <CalendarClock />
@@ -299,6 +301,23 @@ export function ChurchSchedule({
           {error}
         </p>
       )}
+      {editable &&
+        !suggestedServices.every((slot) =>
+          services.some((service) => service.culto?.weekday === slot.day),
+        ) && (
+          <aside className="schedule-suggestion" aria-label="Horario sugerido">
+            <div className="row">
+              {suggestedServices.map(({ day, time }) => (
+                <span key={day}>
+                  {weekdays[day]} <strong>{timeLabel(time)}</strong>
+                </span>
+              ))}
+            </div>
+            <button onClick={() => setSchedule("suggested")}>
+              Usar horario sugerido
+            </button>
+          </aside>
+        )}
       <nav className="schedule-week-mobile" aria-label="Días de culto">
         {week.map(({ day, items }) => (
           <button
@@ -758,6 +777,7 @@ export function ChurchSchedule({
       {schedule && editable && (
         <WeeklySchedule
           desk={desk}
+          useSuggestion={schedule === "suggested"}
           close={() => setSchedule(false)}
           save={async (items) => {
             await save(items);
