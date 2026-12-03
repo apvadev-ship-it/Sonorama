@@ -36,8 +36,8 @@ await writeFile(
     "const files=" + JSON.stringify(files) + ";",
     "const startup=" + JSON.stringify(startup) + ";",
     "const offlineAssets = new Set(files.map(file => new URL(file, self.registration.scope).href));",
-    "const localPreview = location.hostname === '127.0.0.1' || location.hostname === 'localhost';",
-    "self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(c=>c.addAll(startup)).then(()=>{if(localPreview)return self.skipWaiting()})));",
+    String.raw`const livePreview = location.hostname === '127.0.0.1' || location.hostname === 'localhost' || /^ais-dev-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/.test(location.hostname);`,
+    "self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(c=>c.addAll(startup)).then(()=>{if(livePreview)return self.skipWaiting()})));",
     "self.addEventListener('activate',event=>event.waitUntil((async()=>{const prefix='sonorama.local.'+new URL(self.registration.scope).pathname+'.'; for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==name)await caches.delete(k);await self.clients.claim()})()));",
     `self.addEventListener('fetch', event => {
   const request = event.request;
@@ -45,7 +45,7 @@ await writeFile(
   if (request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   event.respondWith((async () => {
     const navigation = request.mode === 'navigate';
-    if (localPreview && navigation) {
+    if (livePreview && navigation) {
       try {
         return await fetch(request, { cache: 'no-store' });
       } catch {
