@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/notices.mjs && node scripts/offline.mjs",
+    "build:projection-preview": "esbuild server/church/projection-preview.ts --bundle --packages=external --platform=node --format=esm --outfile=build/projection-preview.mjs",
     "start": "bun server/church/main.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
